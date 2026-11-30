@@ -71,23 +71,31 @@ function launch(browser) {
   return chromium.launch(base);
 }
 
-// Checks one browser-observed exchange for internal consistency.
+// Checks one browser-observed exchange for internal consistency. The body
+// length is only checked for exchanges that completed; a cancelled one has its
+// status and headers checked.
 function checkExchange(x) {
   const problems = [];
   if (x.failure) problems.push(`request failed: ${x.failure}`);
+  const req = /^bytes=(\d+)-(\d*)$/.exec(x.range || '');
   if (x.status === 206) {
     const m = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(x.contentRange || '');
-    if (!m) problems.push(`206 without a valid Content-Range (${x.contentRange})`);
-    else if (x.bodyLength != null && x.bodyLength !== Number(m[2]) - Number(m[1]) + 1)
-      problems.push(`body is ${x.bodyLength} bytes but Content-Range ${x.contentRange} says ${Number(m[2]) - Number(m[1]) + 1}`);
-    if (x.range) {
-      const r = /^bytes=(\d+)-/.exec(x.range);
-      if (r && m && r[1] !== m[1]) problems.push(`asked for ${x.range} but got ${x.contentRange}`);
+    if (!m) {
+      problems.push(`206 without a valid Content-Range (${x.contentRange})`);
+    } else {
+      const [start, end, total] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      if (!(start <= end && end < total)) problems.push(`Content-Range ${x.contentRange} is out of bounds`);
+      if (x.bodyLength != null && x.bodyLength !== end - start + 1)
+        problems.push(`body is ${x.bodyLength} bytes but Content-Range ${x.contentRange} says ${end - start + 1}`);
+      if (req && Number(req[1]) !== start) problems.push(`asked for ${x.range} but got ${x.contentRange}`);
+      if (req && req[2] !== '' && end > Number(req[2])) problems.push(`asked for ${x.range} but got more: ${x.contentRange}`);
     }
   } else if (x.status === 200) {
     if (x.range && x.range !== 'bytes=0-') problems.push(`asked for ${x.range} but got a 200`);
   } else if (x.status != null) {
     problems.push(`unexpected status ${x.status}`);
+  } else if (!x.cancelled && !x.failure) {
+    problems.push('no response recorded');
   }
   return problems;
 }
@@ -99,27 +107,39 @@ async function runScenario(browser, route, file) {
   const exchanges = [];
   const pending = [];
 
+  // Response headers are captured as soon as they arrive, so an exchange the
+  // player later cancels (normal after a seek) is still checked.
+  const byRequest = new Map();
+  const record = req => {
+    let x = byRequest.get(req);
+    if (!x) {
+      x = { range: req.headers()['range'] || null };
+      byRequest.set(req, x);
+      exchanges.push(x);
+    }
+    return x;
+  };
+  page.on('response', resp => {
+    const req = resp.request();
+    if (!req.url().startsWith(mediaUrl)) return;
+    const x = record(req);
+    pending.push(resp.allHeaders().then(rh => {
+      x.status = resp.status();
+      x.contentRange = rh['content-range'] || null;
+      x.contentLength = rh['content-length'] || null;
+    }));
+  });
   page.on('requestfinished', req => {
     if (!req.url().startsWith(mediaUrl)) return;
-    pending.push((async () => {
-      const resp = await req.response();
-      const headers = await req.allHeaders();
-      const rh = resp ? await resp.allHeaders() : {};
-      const sizes = await req.sizes().catch(() => null);
-      exchanges.push({
-        range: headers['range'] || null,
-        status: resp && resp.status(),
-        contentRange: rh['content-range'] || null,
-        contentLength: rh['content-length'] || null,
-        bodyLength: sizes ? sizes.responseBodySize : null,
-      });
-    })());
+    const x = record(req);
+    pending.push(req.sizes().then(sz => { x.bodyLength = sz.responseBodySize; }).catch(() => {}));
   });
   page.on('requestfailed', req => {
     if (!req.url().startsWith(mediaUrl)) return;
-    // A player cancelling a request it no longer needs (after a seek) is normal.
+    const x = record(req);
     const f = req.failure() && req.failure().errorText;
-    exchanges.push({ range: req.headers()['range'] || null, cancelled: f === 'net::ERR_ABORTED', failure: f === 'net::ERR_ABORTED' ? null : f });
+    if (f === 'net::ERR_ABORTED') x.cancelled = true;
+    else x.failure = f;
   });
 
   const steps = [];
@@ -157,7 +177,10 @@ async function runScenario(browser, route, file) {
           v.currentTime = t;
           await seeked;
         }
-        await v.play();
+        await Promise.race([
+          v.play(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('play() did not start within 15s')), 15000)),
+        ]);
         const start = v.currentTime;
         const deadline = performance.now() + 15000;
         while (v.currentTime < start + 1.0 && performance.now() < deadline && !v.error) {

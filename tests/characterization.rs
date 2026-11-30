@@ -152,7 +152,13 @@ fn send(addr: SocketAddr, path: &str, extra_headers: &[(&str, &str)]) -> Option<
         match stream.read(&mut buf) {
             Ok(0) => break,
             Ok(n) => raw.extend_from_slice(&buf[..n]),
-            Err(_) => break, // reset or timeout: keep whatever arrived
+            // The server dropping the connection (as when a handler panics) is
+            // a recordable outcome. Hanging is not: fail rather than record it.
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {
+                panic!("request {path} {extra_headers:?} timed out after {} bytes", raw.len())
+            }
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::ConnectionAborted) => break,
+            Err(e) => panic!("request {path} {extra_headers:?} failed: {e}"),
         }
     }
     if raw.is_empty() {

@@ -58,7 +58,10 @@ async fn media(
     Path(name): Path<String>,
     range: Option<TypedHeader<Range>>,
 ) -> Response {
-    serve(state.dir.join(name), None, range).await
+    match resolve(&state, &name) {
+        Some(path) => serve(path, None, range).await,
+        None => StatusCode::BAD_REQUEST.into_response(),
+    }
 }
 
 async fn media_blocks(
@@ -66,13 +69,24 @@ async fn media_blocks(
     Path((len, name)): Path<(u64, String)>,
     range: Option<TypedHeader<Range>>,
 ) -> Response {
-    serve(state.dir.join(name), Some(len), range).await
+    match resolve(&state, &name) {
+        Some(path) => serve(path, Some(len), range).await,
+        None => StatusCode::BAD_REQUEST.into_response(),
+    }
+}
+
+/// Only plain file names inside the served directory are allowed: no
+/// separators, no `..`, and no absolute paths (which `PathBuf::join` would
+/// otherwise let replace the directory).
+fn resolve(state: &AppState, name: &str) -> Option<PathBuf> {
+    let mut parts = std::path::Path::new(name).components();
+    match (parts.next(), parts.next()) {
+        (Some(std::path::Component::Normal(n)), None) => Some(state.dir.join(n)),
+        _ => None,
+    }
 }
 
 async fn serve(path: PathBuf, block_len: Option<u64>, range: Option<TypedHeader<Range>>) -> Response {
-    if path.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
-        return StatusCode::BAD_REQUEST.into_response();
-    }
     let body = match block_len {
         None => KnownSize::file(path).await,
         Some(len) => KnownSize::file_blocks(path, len).await,
