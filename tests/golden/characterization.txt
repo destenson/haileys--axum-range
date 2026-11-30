@@ -1,0 +1,513 @@
+### GET /file/text.txt
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: text/plain
+body: 62 bytes = file[0..62] "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=0-]
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: text/plain
+body: 62 bytes = file[0..62] "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=0-0]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1
+content-range: bytes 0-0/62
+content-type: text/plain
+body: 1 bytes = file[0..1] as Content-Range says "0"
+
+### GET /file/text.txt  [Range: bytes=0-9]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10
+content-range: bytes 0-9/62
+content-type: text/plain
+body: 10 bytes = file[0..10] as Content-Range says "0123456789"
+
+### GET /file/text.txt  [Range: bytes=10-19]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10
+content-range: bytes 10-19/62
+content-type: text/plain
+body: 10 bytes = file[10..20] as Content-Range says "ABCDEFGHIJ"
+
+### GET /file/text.txt  [Range: bytes=0-61]
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: text/plain
+body: 62 bytes = file[0..62] "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=0-1000]
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: text/plain
+body: 62 bytes = file[0..62] "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=30-99]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 32
+content-range: bytes 30-61/62
+content-type: text/plain
+body: 32 bytes = file[30..62] as Content-Range says "UVWXYZabcdefghijklmnopqrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=61-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1
+content-range: bytes 61-61/62
+content-type: text/plain
+body: 1 bytes = file[61..62] as Content-Range says "z"
+
+### GET /file/text.txt  [Range: bytes=61-61]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1
+content-range: bytes 61-61/62
+content-type: text/plain
+body: 1 bytes = file[61..62] as Content-Range says "z"
+
+### GET /file/text.txt  [Range: bytes=62-]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=62-70]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=100-200]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=5-4]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=-1]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1
+content-range: bytes 61-61/62
+content-type: text/plain
+body: 1 bytes = file[61..62] as Content-Range says "z"
+
+### GET /file/text.txt  [Range: bytes=-10]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10
+content-range: bytes 52-61/62
+content-type: text/plain
+body: 10 bytes = file[52..62] as Content-Range says "qrstuvwxyz"
+
+### GET /file/text.txt  [Range: bytes=-62]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=-100]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=-0]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=0-4,10-14]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=0-0,-1]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=0-1,4-5,8-9]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=10-19,0-9]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=0-9,5-14]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=0-4,5-9]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /file/text.txt  [Range: bytes=0-4,100-200]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=100-200,300-400]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=0-4,-1/*]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 5
+content-range: bytes 0-4/62
+content-type: text/plain
+body: 5 bytes = file[0..5] as Content-Range says "01234"
+
+### GET /file/text.txt  [Range: bytes= 0-9]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=0-9 , 20-29]
+NO RESPONSE (connection closed without a response; handler panicked)
+
+### GET /file/text.txt  [Range: bytes=]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: bytes=abc]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
+
+### GET /file/text.txt  [Range: items=0-9]
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: 27
+content-type: text/plain; charset=utf-8
+body: 27 bytes (not a contiguous slice of the file) "invalid HTTP header (range)"
+
+### GET /file/text.txt  [Range: BYTES=0-9]
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: 27
+content-type: text/plain; charset=utf-8
+body: 27 bytes (not a contiguous slice of the file) "invalid HTTP header (range)"
+
+### GET /file/text.txt  [Range: bytes=0-9]  [If-Range: "some-etag"]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10
+content-range: bytes 0-9/62
+content-type: text/plain
+body: 10 bytes = file[0..10] as Content-Range says "0123456789"
+
+### GET /file/data.bin
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 10000
+content-type: application/octet-stream
+body: 10000 bytes = file[0..10000]
+
+### GET /file/data.bin  [Range: bytes=0-]
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 10000
+content-type: application/octet-stream
+body: 10000 bytes = file[0..10000]
+
+### GET /file/data.bin  [Range: bytes=0-1]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 2
+content-range: bytes 0-1/10000
+content-type: application/octet-stream
+body: 2 bytes = file[0..2] as Content-Range says "Q\xe0"
+
+### GET /file/data.bin  [Range: bytes=9000-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1000
+content-range: bytes 9000-9999/10000
+content-type: application/octet-stream
+body: 1000 bytes = file[9000..10000] as Content-Range says
+
+### GET /file/data.bin  [Range: bytes=5000-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 5000
+content-range: bytes 5000-9999/10000
+content-type: application/octet-stream
+body: 5000 bytes = file[5000..10000] as Content-Range says
+
+### GET /file/data.bin  [Range: bytes=9999-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1
+content-range: bytes 9999-9999/10000
+content-type: application/octet-stream
+body: 1 bytes = file[9999..10000] as Content-Range says "\x1a"
+
+### GET /file/data.bin  [Range: bytes=-500]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 500
+content-range: bytes 9500-9999/10000
+content-type: application/octet-stream
+body: 500 bytes = file[9500..10000] as Content-Range says
+
+### GET /file/data.bin  [Range: bytes=0-65535]
+HTTP/1.1 200 OK
+accept-ranges: bytes
+connection: close
+content-length: 10000
+content-type: application/octet-stream
+body: 10000 bytes = file[0..10000]
+
+### GET /file/data.bin  [Range: bytes=100-199,9000-9099]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10000
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 344 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: application/octet-stream\r\nContent-Range: bytes 100-199/10000\r\n\r\n\x13^(\xba%\xd2\x1e\xff\xc7\x7f\xcc\x7f\x1b&\xaaX\xb1\x11\xe8\x98\x94\x0e\xc5\xa0\xe8\x0c\xd5\xbe<\xb4\xf7\x82{\xabW00_\xe8\x10\xf6\x93B\xa5\x87\x0b#z\xae}\xc95P\x98\x86\xdd\xb4w\x8b\x8fR\r\x0e|\x10\x9fq\xb7\x85\xaf\xc7>\xdf\x1c\xb8I\"\xe9\xc4\x99^l\x19\xf2\x85\xa9\x8e\xb8\xfae0\xf9\xfb`>}=\x97=\x1c\r\n--RANGE_BOUNDARY-<ts>----\r\nContent-Type: application/octet-stream\r\nContent-Range: bytes 9000-9099/10000\r\n\r\n"
+
+### GET /blocks/16/text.txt
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 0-15/62
+content-type: text/plain
+body: 16 bytes = file[0..16] as Content-Range says "0123456789ABCDEF"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 0-15/62
+content-type: text/plain
+body: 16 bytes = file[0..16] as Content-Range says "0123456789ABCDEF"
+
+### GET /blocks/16/text.txt  [Range: bytes=10-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 10-25/62
+content-type: text/plain
+body: 16 bytes = file[10..26] as Content-Range says "ABCDEFGHIJKLMNOP"
+
+### GET /blocks/16/text.txt  [Range: bytes=50-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 12
+content-range: bytes 50-61/62
+content-type: text/plain
+body: 12 bytes = file[50..62] as Content-Range says "opqrstuvwxyz"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-61]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 0-15/62
+content-type: text/plain
+body: 16 bytes = file[0..16] as Content-Range says "0123456789ABCDEF"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-30]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 0-15/62
+content-type: text/plain
+body: 16 bytes = file[0..16] as Content-Range says "0123456789ABCDEF"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-9]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 10
+content-range: bytes 0-9/62
+content-type: text/plain
+body: 10 bytes = file[0..10] as Content-Range says "0123456789"
+
+### GET /blocks/16/text.txt  [Range: bytes=-5]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 5
+content-range: bytes 57-61/62
+content-type: text/plain
+body: 5 bytes = file[57..62] as Content-Range says "vwxyz"
+
+### GET /blocks/16/text.txt  [Range: bytes=-30]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 16
+content-range: bytes 32-47/62
+content-type: text/plain
+body: 16 bytes = file[32..48] as Content-Range says "WXYZabcdefghijkl"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-4,10-14]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /blocks/16/text.txt  [Range: bytes=0-4,10-40]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 62
+content-type: multipart/byteranges; boundary=RANGE_BOUNDARY-<ts>----
+body: 62 bytes multipart:
+  "--RANGE_BOUNDARY-<ts>----\r\nContent-Type: text/p"
+
+### GET /blocks/4096/data.bin
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 4096
+content-range: bytes 0-4095/10000
+content-type: application/octet-stream
+body: 4096 bytes = file[0..4096] as Content-Range says
+
+### GET /blocks/4096/data.bin  [Range: bytes=0-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 4096
+content-range: bytes 0-4095/10000
+content-type: application/octet-stream
+body: 4096 bytes = file[0..4096] as Content-Range says
+
+### GET /blocks/4096/data.bin  [Range: bytes=5000-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 4096
+content-range: bytes 5000-9095/10000
+content-type: application/octet-stream
+body: 4096 bytes = file[5000..9096] as Content-Range says
+
+### GET /blocks/4096/data.bin  [Range: bytes=9000-]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 1000
+content-range: bytes 9000-9999/10000
+content-type: application/octet-stream
+body: 1000 bytes = file[9000..10000] as Content-Range says
+
+### GET /blocks/4096/data.bin  [Range: bytes=-500]
+HTTP/1.1 206 Partial Content
+accept-ranges: bytes
+connection: close
+content-length: 500
+content-range: bytes 9500-9999/10000
+content-type: application/octet-stream
+body: 500 bytes = file[9500..10000] as Content-Range says
+
+### GET /file/empty.txt
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */0
+body: 0 bytes
+
+### GET /file/empty.txt  [Range: bytes=0-]
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */0
+body: 0 bytes
+

@@ -1,0 +1,12 @@
+{
+  "name": "axum-range-browser-test",
+  "private": true,
+  "description": "Real-browser H.264 playback check for axum-range",
+  "scripts": {
+    "media": "./make-media.sh",
+    "test": "node run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
