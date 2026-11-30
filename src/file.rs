@@ -137,7 +137,7 @@ impl<B: AsyncRead + AsyncSeekStart> RangeBody for KnownSize<B> {
 mod tests {
     use std::path::PathBuf;
     use std::str::FromStr;
-    use tokio::fs::File;
+    
     use crate::RangeBody;
 
     use super::KnownSize;

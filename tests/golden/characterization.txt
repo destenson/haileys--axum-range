@@ -236,7 +236,11 @@ content-range: bytes */62
 body: 0 bytes
 
 ### GET /file/text.txt  [Range: bytes=0-9 , 20-29]
-NO RESPONSE (connection closed without a response; handler panicked)
+HTTP/1.1 416 Range Not Satisfiable
+connection: close
+content-length: 0
+content-range: bytes */62
+body: 0 bytes
 
 ### GET /file/text.txt  [Range: bytes=]
 HTTP/1.1 416 Range Not Satisfiable
