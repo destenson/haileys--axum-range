@@ -1,8 +1,5 @@
 
-use axum::serve;
 use axum::{Router, routing::get};
-use tokio::io::{AsyncReadExt, AsyncSeekExt, BufReader};
-use std::io;
 use std::path::PathBuf;
 use std::str::FromStr;
 use axum::extract::Query;
@@ -10,8 +7,8 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum_extra::TypedHeader;
 use serde::{Deserialize, Serialize};
-use axum_range::{Ranged, KnownSize, RangeBody, RangedStream};
-use axum_extra::headers::{ContentLength, Range};
+use axum_range::{Ranged, KnownSize};
+use axum_extra::headers::Range;
 
 #[tokio::main]
 async fn main() {
@@ -36,9 +33,6 @@ async fn main() {
     // println!("File size: {} bytes", file_size);
 }
 
-fn handle_error(err: io::Error) -> String {
-    format!("An error occurred: {}", err)
-}
 
 // fn serve_file(file: File) -> impl axum::response::IntoResponse {
 //     async move {

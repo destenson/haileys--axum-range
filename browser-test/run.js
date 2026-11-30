@@ -45,7 +45,7 @@ const SEEKS = [10, 25, 3, 28.5, 15];
 
 async function startServer() {
   if (!fs.existsSync(SERVER_BIN)) throw new Error(`build it first: cargo build --example media_server`);
-  // The crate currently prints debug output; keep it out of the summary.
+  // Server stderr (panics, if any) goes to a log file, out of the summary.
   const stderr = fs.openSync(path.join(__dirname, 'server-stderr.log'), 'w');
   const proc = spawn(SERVER_BIN, [MEDIA_DIR, String(PORT)], { stdio: ['ignore', 'pipe', stderr] });
   const log = [];
@@ -58,7 +58,7 @@ async function startServer() {
         if (msg.listening) resolve();
         else log.push(msg);
       } catch {
-        // non-JSON lines are the crate's own println! debug output
+        // ignore anything that is not an exchange record
       }
     });
   });
